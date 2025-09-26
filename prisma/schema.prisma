@@ -1,0 +1,81 @@
+datasource db {
+  provider = "sqlite" // ganti ke "postgresql" + DATABASE_URL saat produksi
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum Role {
+  ADMIN
+  STAFF
+}
+
+enum Condition {
+  BAIK
+  CUKUP
+  RUSAK
+}
+
+enum AcquisitionMethod {
+  HADIAH
+  BELI
+  TEMUAN
+  HIBAH
+  LAINNYA
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String?
+  password  String // hash
+  role      Role     @default(STAFF)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Category {
+  id        String           @id @default(cuid())
+  name      String           @unique
+  slug      String           @unique
+  items     CollectionItem[]
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+}
+
+model Media {
+  id        String         @id @default(cuid())
+  url       String
+  alt       String?
+  item      CollectionItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  itemId    String
+  createdAt DateTime       @default(now())
+}
+
+model CollectionItem {
+  id                String             @id @default(cuid())
+  regNumber         String             @unique
+  invNumber         String             @unique
+  name              String
+  slug              String             @unique
+  description       String?
+  period            String?
+  lengthCm          Float?
+  widthCm           Float?
+  heightCm          Float?
+  diameterTop       Float?
+  diameterMid       Float?
+  diameterBot       Float?
+  condition         Condition          @default(BAIK)
+  material          String?
+  acquisitionYear   Int?
+  acquisitionMethod AcquisitionMethod?
+  notes             String?
+  category          Category           @relation(fields: [categoryId], references: [id])
+  categoryId        String
+  images            Media[]
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+}
